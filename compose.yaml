@@ -1,0 +1,25 @@
+# The site plus Caddy, which fetches and renews the HTTPS certificate by itself.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:               # these win over anything in .env
+      NODE_ENV: production
+      DATA_DIR: /data
+      PORT: "3000"
+      TRUST_PROXY: "1"
+      BASE_URL: https://${DOMAIN:?set DOMAIN in .env}
+    volumes: [data:/data]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+volumes:
+  data:
+  caddy_data:
